@@ -358,7 +358,8 @@ impl DownloadStore {
                 sql.push_str("(?, ?, ?, ?, ?, ?, 'pending')");
                 let _ = idx;
             }
-            let mut q = sqlx::query(&sql);
+            // Only fixed text and `?` placeholders are pushed, never values.
+            let mut q = sqlx::query(sqlx::AssertSqlSafe(sql));
             for (i, (idx, offset, length, hash)) in batch.iter().enumerate() {
                 // `i` is the position within THIS batch (it indexes `ids`);
                 // the chunk's own index is `idx`. Binding `i` here made every
@@ -1078,7 +1079,7 @@ mod tests {
         // the store can be exercised without spinning up the
         // full storage stack.
         for stmt in SCHEMA_DDL {
-            sqlx::query(stmt).execute(&pool).await.expect("ddl");
+            sqlx::query(*stmt).execute(&pool).await.expect("ddl");
         }
         pool
     }

@@ -566,7 +566,8 @@ async fn mark_missing_files(storage: &Storage, visited: &[String]) -> Result<u64
             "UPDATE media_items SET last_seen_at = ?1 WHERE id IN ({})",
             placeholders
         );
-        let mut q = sqlx::query(&sql).bind(now_ms);
+        // Only `?n` placeholders are formatted in, never values.
+        let mut q = sqlx::query(sqlx::AssertSqlSafe(sql)).bind(now_ms);
         for id in batch {
             q = q.bind(id);
         }
