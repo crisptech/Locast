@@ -473,9 +473,10 @@ async fn fts_forgets_the_label_when_a_labelled_row_is_deleted() {
     let hits = |q: &'static str| {
         let pool = pool.clone();
         async move {
-            sqlx::query(&format!(
+            // `q` is a test literal, not user input.
+            sqlx::query(sqlx::AssertSqlSafe(format!(
                 "SELECT rowid FROM media_items_fts WHERE media_items_fts MATCH '{q}'"
-            ))
+            )))
             .fetch_all(&pool)
             .await
             .expect("fts query")

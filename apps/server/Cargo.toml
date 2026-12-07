@@ -31,12 +31,12 @@ tower = "0.5"
 tower-http = { version = "0.6", features = ["trace"] }
 prometheus = "0.14"
 tracing-subscriber = { version = "0.3", features = ["env-filter"] }
-sqlx = { version = "0.8", default-features = false, features = ["runtime-tokio", "sqlite", "macros", "migrate"] }
+sqlx = { version = "0.9", default-features = false, features = ["runtime-tokio", "sqlite", "macros", "migrate"] }
 uuid = { version = "1", features = ["v4", "v7", "serde"] }
 rand = "0.8"
 base64 = "0.22"
 rmp-serde = "1"
-ed25519-dalek = { version = "2", features = ["rand_core"] }
+ed25519-dalek = { version = "3", features = ["rand_core"] }
 locast-protocol = { path = "../../shared/protocol" }
 locast-crypto = { path = "../../shared/crypto" }
 locast-manifest = { path = "../../shared/manifest" }
@@ -47,5 +47,5 @@ tokio-tungstenite = "0.24"
 tempfile = "3"
 futures-util = "0.3"
 rmp-serde = "1"
-ed25519-dalek = { version = "2", features = ["rand_core"] }
+ed25519-dalek = { version = "3", features = ["rand_core"] }
 rand = { version = "0.8", features = ["small_rng"] }

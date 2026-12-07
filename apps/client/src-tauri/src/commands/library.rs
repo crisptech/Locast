@@ -120,10 +120,10 @@ pub async fn list_items(
 
     let rows = match query.map(str::trim).filter(|q| !q.is_empty()) {
         None => {
-            sqlx::query(&format!(
+            sqlx::query(sqlx::AssertSqlSafe(format!(
                 "SELECT {SELECT_COLUMNS} FROM media_items m \
                  ORDER BY m.created_at DESC, m.id DESC LIMIT ?1 OFFSET ?2"
-            ))
+            )))
             .bind(limit)
             .bind(offset)
             .fetch_all(&pool)
@@ -133,12 +133,12 @@ pub async fn list_items(
             let Some(fts) = fts_query(q) else {
                 return Ok(Vec::new());
             };
-            sqlx::query(&format!(
+            sqlx::query(sqlx::AssertSqlSafe(format!(
                 "SELECT {SELECT_COLUMNS} FROM media_items m \
                  JOIN media_items_fts f ON f.rowid = m.rowid \
                  WHERE media_items_fts MATCH ?1 \
                  ORDER BY rank, m.id LIMIT ?2 OFFSET ?3"
-            ))
+            )))
             .bind(fts)
             .bind(limit)
             .bind(offset)

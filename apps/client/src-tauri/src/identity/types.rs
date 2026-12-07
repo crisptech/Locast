@@ -18,7 +18,9 @@ use base64::engine::general_purpose::STANDARD as BASE64;
 use base64::Engine as _;
 use ed25519_dalek::SigningKey;
 use rand::rngs::OsRng;
+use rand::RngCore as _;
 use sha2::{Digest, Sha256};
+use zeroize::Zeroizing;
 
 /// A generated Ed25519 keypair. The private half (`signing`) is
 /// the value that lives in the OS keyring; the public half is the
@@ -128,8 +130,11 @@ impl Identity {
 /// must be persisted to the keyring by the caller; it is not
 /// stored anywhere else and the `signing` field is sensitive.
 pub fn generate() -> Keypair {
-    let mut csprng = OsRng;
-    let signing = SigningKey::generate(&mut csprng);
+    // ed25519-dalek 3 takes a rand_core 0.10 RNG; `OsRng` here is rand 0.8's.
+    // Filling the 32-byte secret from the OS is what `generate` does inside.
+    let mut seed = Zeroizing::new([0u8; 32]);
+    OsRng.fill_bytes(seed.as_mut());
+    let signing = SigningKey::from_bytes(&seed);
     Keypair { signing }
 }
 

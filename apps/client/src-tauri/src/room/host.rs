@@ -212,19 +212,20 @@ pub async fn build_manifest_for(
          FROM media_items";
     let rows: Vec<MediaItemRow> = match selection {
         None => {
-            sqlx::query_as(&format!(
+            sqlx::query_as(sqlx::AssertSqlSafe(format!(
                 "{COLUMNS} WHERE status = 'permanent' ORDER BY created_at ASC"
-            ))
+            )))
             .fetch_all(pool)
             .await?
         }
         Some(ids) => {
             let mut rows = Vec::with_capacity(ids.len());
             for id in ids {
-                let row: Option<MediaItemRow> = sqlx::query_as(&format!("{COLUMNS} WHERE id = ?1"))
-                    .bind(id)
-                    .fetch_optional(pool)
-                    .await?;
+                let row: Option<MediaItemRow> =
+                    sqlx::query_as(sqlx::AssertSqlSafe(format!("{COLUMNS} WHERE id = ?1")))
+                        .bind(id)
+                        .fetch_optional(pool)
+                        .await?;
                 rows.push(row.ok_or_else(|| HostError::UnknownMedia(id.clone()))?);
             }
             rows
